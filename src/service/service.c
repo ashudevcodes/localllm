@@ -50,8 +50,7 @@ static bool argv_has_token_match(char *argv0, char *raw, size_t length,
     }
     else if (type == LOCALAI_SERVICE_WEBUI)
     {
-        if (strcmp(base, "node") != 0 && strcmp(base, "nodejs") != 0 &&
-            strcmp(base, "npm") != 0 && strcmp(base, "npx") != 0 &&
+        if (strcmp(base, "bun") != 0 && strcmp(base, "bunx") != 0 &&
             strcmp(base, "libre-webui") != 0)
             return false;
     }

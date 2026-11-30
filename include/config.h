@@ -13,13 +13,14 @@
 #define OLLAMA_HOST "127.0.0.1"
 #define OLLAMA_PORT 11434
 #define OLLAMA_API "http://127.0.0.1:11434"
-#define NVM_INSTALL_URL                                                        \
-    "https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh"
 #define OLLAMA_INSTALL_URL "https://ollama.com/install.sh"
 #define OPENCODE_INSTALL_URL "https://opencode.ai/v2/install"
 #define RTK_INSTALL_URL                                                        \
     "https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/"          \
     "install.sh"
+#define HUMANIZER_SKILL_URL                                                    \
+    "https://raw.githubusercontent.com/blader/humanizer/main/SKILL.md"
+#define BUN_INSTALL_URL "https://bun.sh/install"
 
 /*
  * Public command-line configuration. This is a value type that is filled in

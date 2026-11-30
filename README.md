@@ -67,9 +67,9 @@ make
     /lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007fea1f880000)
 ```
 
-- `apt-get` for packages: `curl`, `ca-certificates`, `zstd`, `procps`, `pciutils`, `lshw`.
+- `apt-get` for packages: `curl`, `ca-certificates`, `zstd`, `procps`, `pciutils`, `lshw`, `unzip`.
 - Official Ollama installer and `ollama` for model management/inference.
-- Node.js 22.22+ / `npx` for Libre WebUI.
+- Bun for Libre WebUI and the humanizer skill. 
 - Official OpenCode installer for `--opencode`.
-- Official RTK installer (`rtk-ai/rtk`) for `--rtk`; `rtk init` writes the Claude Code hook and OpenCode plugin.
+- Official RTK installer (`rtk-ai/rtk`) for `--rtk`
 - `curl` for API readiness and inference checks.

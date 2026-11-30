@@ -33,7 +33,7 @@ fmt:
 
 zip:
 	@rm -f "localLLM.zip"
-	@zip -r "localLLM.zip" ../localLLM
+	@zip -r "localLLM.zip" ../localllm
 
 install: $(TARGET)
 	cp localai ~/.local/bin/
