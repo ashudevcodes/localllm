@@ -98,11 +98,10 @@ static pid_t spawn_webui(const LocalAIState *state, const char *bun_path,
                                .port = port,
                                .jwt_secret = jwt_secret,
                                .searxng_url = searxng_url};
-    char *args[] = {(char *)bun_path, "x",
-                    "--bun",          "libre-webui@latest",
-                    "--model",        (char *)model,
-                    "--ollama-url",   OLLAMA_API,
-                    "--no-open",      NULL};
+    char *args[] = {
+        (char *)bun_path, "x",           "--bun",        "libre-webui@latest",
+        "--model",        (char *)model, "--ollama-url", OLLAMA_API,
+        "--no-open",      NULL};
     return spawn_detached(state_log_path(state, LOCALAI_SERVICE_WEBUI), NULL,
                           webui_child_setup, &child, args);
 }

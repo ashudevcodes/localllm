@@ -27,8 +27,9 @@ static char *resolve_bun(void)
     }
 
     /* The official installer defaults to $HOME/.bun/bin, often not on PATH. */
-    if (home && snprintf(home_bun, sizeof(home_bun), "%s/.bun/bin/bun", home) <
-                    (int)sizeof(home_bun) &&
+    if (home &&
+        snprintf(home_bun, sizeof(home_bun), "%s/.bun/bin/bun", home) <
+            (int)sizeof(home_bun) &&
         access(home_bun, X_OK) == 0)
         return strdup(home_bun);
 
@@ -54,7 +55,7 @@ char *bun_resolve(const LocalAIState *state)
         return NULL;
     }
 
-    char *curl_argv[] = {"curl", "-fsSL",    BUN_INSTALL_URL,
+    char *curl_argv[] = {"curl", "-fsSL",   BUN_INSTALL_URL,
                          "-o",   installer, NULL};
     if (run_command("curl", curl_argv) != 0)
     {

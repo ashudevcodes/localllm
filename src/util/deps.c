@@ -9,7 +9,8 @@ void install_dependencies(void)
     char *update[] = {"apt-get", "update", NULL};
     char *install[] = {
         "apt-get", "install", "-y",       "curl", "ca-certificates",
-        "zstd",    "procps",  "pciutils", "lshw", "unzip", NULL};
+        "zstd",    "procps",  "pciutils", "lshw", "unzip",
+        NULL};
     INFO("Installing required packages: curl, ca-certificates, zstd, procps, "
          "pciutils, lshw, unzip.");
     INFO("pciutils and lshw let the Ollama installer detect NVIDIA and AMD "

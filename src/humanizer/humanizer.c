@@ -53,17 +53,9 @@ static bool install_with_bun(const LocalAIState *state)
         return false;
 
     INFO("Installing the Humanizer skill with Bun.");
-    char *argv[] = {bun,
-                    "x",
-                    "--bun",
-                    "skills",
-                    "add",
-                    "blader/humanizer",
-                    "--global",
-                    "--agent",
-                    "opencode",
-                    "--yes",
-                    NULL};
+    char *argv[] = {
+        bun,        "x",       "--bun",    "skills", "add", "blader/humanizer",
+        "--global", "--agent", "opencode", "--yes",  NULL};
     rc = run_command(bun, argv);
     free(bun);
     return rc == 0;
@@ -87,14 +79,9 @@ static bool install_skill_directly(void)
     if (run_command("mkdir", mkdir_argv) != 0)
         return false;
 
-    char *curl_argv[] = {"curl",
-                         "-fsSL",
-                         "--retry",
-                         "3",
-                         HUMANIZER_SKILL_URL,
-                         "-o",
-                         destination,
-                         NULL};
+    char *curl_argv[] = {
+        "curl", "-fsSL",     "--retry", "3", HUMANIZER_SKILL_URL,
+        "-o",   destination, NULL};
     return run_command("curl", curl_argv) == 0;
 }
 
@@ -128,8 +115,7 @@ static char *extract_version(const char *markdown)
             while (*value == ' ' || *value == '\t')
                 ++value;
 
-            if ((size_t)(line + length - value) >=
-                    sizeof("version:") - 1 &&
+            if ((size_t)(line + length - value) >= sizeof("version:") - 1 &&
                 strncmp(value, "version:", sizeof("version:") - 1) == 0)
             {
                 char version[128];
