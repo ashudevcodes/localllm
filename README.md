@@ -2,7 +2,7 @@
 
 A single native Linux executable that prepares Ollama, chooses a supported GPU when one is available, falls back to CPU otherwise, downloads a model, verifies real inference, and optionally starts Libre WebUI. ComfyUI, SearXNG, OpenCode and RTK are available as opt-in components.
 
-Target: Ubuntu 24.04
+Target: [Ubuntu](https://releases.ubuntu.com/24.04/) 24.04
 - tried and tested on server machines, but good enough to run on local machines
 
 Nothing is installed unless you select a component. Running `./localai` with no options prints help.
@@ -45,10 +45,6 @@ Nothing is installed unless you select a component. Running `./localai` with no 
 
 The stop commands stop the matching server processes and keep downloaded models, chat data, and configuration. They do not uninstall Ollama or Libre WebUI.
 
-`--model`, `--context`, and `--cpu-only` require `--ollama`. Each port option requires its matching component. Stop flags cannot be combined with setup flags.
-
-Log output is colored on a terminal. Set `NO_COLOR=1` to turn color off.
-
 This program stores its state, logs, PID files, and persistent JWT secret under `~/.localai/`.
 
 ## Build from source
@@ -59,17 +55,7 @@ sudo apt-get install -y build-essential
 make
 ```
 ## Dependencies
-
-```bash
-    ldd localai 
-    linux-vdso.so.1 (0x00007fea1f87e000)
-    libc.so.6 => /usr/lib/libc.so.6 (0x00007fea1f400000)
-    /lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007fea1f880000)
-```
-
-- `apt-get` for packages: `curl`, `ca-certificates`, `zstd`, `procps`, `pciutils`, `lshw`, `unzip`.
-- Official Ollama installer and `ollama` for model management/inference.
-- Bun for Libre WebUI and the humanizer skill. 
-- Official OpenCode installer for `--opencode`.
-- Official RTK installer (`rtk-ai/rtk`) for `--rtk`
-- `curl` for API readiness and inference checks.
+- Official [Ollama](https://ollama.com) installer and `ollama` for model management/inference.
+- Bun for [Libre WebUI](https://librewebui.org/) and the [humanizer](https://github.com/blader/humanizer) skill. 
+- Official [OpenCode](https://opencode.ai/) installer for `--opencode`.
+- Official [RTK](https://www.rtk-ai.app/) installer (`rtk-ai/rtk`) for `--rtk`
