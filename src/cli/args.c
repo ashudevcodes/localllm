@@ -152,6 +152,7 @@ void parse_args(int argc, char **argv, struct Config *cfg)
                 fail("Context must be an integer from 512 to 262144 tokens.");
 
             cfg->context = (int)value;
+            cfg->context_overridden = 1;
             context_option_seen = true;
         }
         else if (strcmp(argv[i], "--webui-port") == 0)

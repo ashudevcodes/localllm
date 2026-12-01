@@ -1,10 +1,13 @@
 #ifndef LOCALAI_CONFIG_H
 #define LOCALAI_CONFIG_H
 
-#define CPU_MODEL "qwen3.5:2b"
-#define GPU_MODEL "xentriom/gemma-4-12B-coder-fable5-composer2.5-v1:Q4_K_M"
+#define CPU_MODEL "qwen3:8b"
+#define GPU_MODEL "qwen3:8b"
 #define DEFAULT_MODEL CPU_MODEL
 #define DEFAULT_CONTEXT 4096
+#define CPU_CONTEXT 8192
+#define CPU_NUM_THREADS 2
+#define CPU_MODEL_SUFFIX "-localai"
 #define DEFAULT_WEB_PORT 8080
 #define DEFAULT_COMFYUI_PORT 8188
 #define DEFAULT_SEARXNG_PORT 8888
@@ -34,6 +37,7 @@ struct Config
     int web_port;
     int force_cpu;
     int model_overridden;
+    int context_overridden;
     int stop_ollama;
     int stop_webui;
     int comfyui;

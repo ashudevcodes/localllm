@@ -39,11 +39,13 @@ void usage(const char *program)
 
     puts("\nOllama options (require --ollama):");
     option("--model NAME", "Override automatic GPU/CPU model selection");
-    optionf("--context TOKENS", "Context length (default: %d)",
-            DEFAULT_CONTEXT);
+    optionf("--context TOKENS", "Context length (default: %d; CPU profile: %d)",
+            DEFAULT_CONTEXT, CPU_CONTEXT);
     option("--cpu-only", "Force CPU inference even when a GPU is available");
     printf("    Default GPU model: %s\n", GPU_MODEL);
     printf("    Default CPU model: %s\n", CPU_MODEL);
+    printf("    CPU profile: %s%s with num_threads=%d, num_ctx=%d\n", CPU_MODEL,
+           CPU_MODEL_SUFFIX, CPU_NUM_THREADS, CPU_CONTEXT);
 
     puts("\nComponent options:");
     optionf("--webui-port PORT",
@@ -73,7 +75,7 @@ void usage(const char *program)
     printf("  %s --webui                 # use an existing Ollama server\n",
            program);
     printf("  %s --ollama --cpu-only\n", program);
-    printf("  %s --ollama --model qwen3.5:2b --context 8192\n", program);
+    printf("  %s --ollama --model qwen3:8b --context 8192\n", program);
     printf("  %s --comfyui\n", program);
     printf("  %s --opencode --rtk --humanizer\n", program);
     printf("  %s --doctor\n", program);

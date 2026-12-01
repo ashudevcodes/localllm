@@ -326,6 +326,36 @@ void ollama_pull_model(const char *model)
     OK("Model is available: %s", model);
 }
 
+void ollama_apply_cpu_profile(const LocalAIState *state, const char *model,
+                              int context, char *result, size_t result_size)
+{
+    const char *modelfile = state_asset(state, LOCALAI_ASSET_CPU_MODELFILE);
+    FILE *fp;
+
+    if (snprintf(result, result_size, "%s%s", model, CPU_MODEL_SUFFIX) >=
+        (int)result_size)
+        fail("Derived CPU model name is too long.");
+
+    fp = fopen(modelfile, "w");
+    if (!fp)
+        fail("Cannot write the CPU Modelfile: %s", strerror(errno));
+    fprintf(fp,
+            "FROM %s\n"
+            "PARAMETER num_threads %d\n"
+            "PARAMETER num_ctx %d\n",
+            model, CPU_NUM_THREADS, context);
+    if (fclose(fp) != 0)
+        fail("Cannot write the CPU Modelfile: %s", strerror(errno));
+    (void)chmod(modelfile, 0600);
+
+    INFO("Deriving %s with num_threads=%d and num_ctx=%d for CPU inference.",
+         result, CPU_NUM_THREADS, context);
+    char *argv[] = {"ollama", "create", result, "-f", (char *)modelfile, NULL};
+    if (run_command("ollama", argv) != 0)
+        fail("Could not create the CPU model %s.", result);
+    OK("CPU model ready: %s", result);
+}
+
 static void write_inference_request(const LocalAIState *state,
                                     const char *model)
 {

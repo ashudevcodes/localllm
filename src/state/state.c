@@ -58,6 +58,7 @@ static LocalAIState *state_build(bool create)
         [LOCALAI_ASSET_INFERENCE_REQUEST] = "inference-request.json",
         [LOCALAI_ASSET_INFERENCE_RESPONSE] = "inference-response.json",
         [LOCALAI_ASSET_GPU_MARKER] = "ollama-gpu-install-checked",
+        [LOCALAI_ASSET_CPU_MODELFILE] = "cpu.Modelfile",
     };
     const char *home = getenv("HOME");
     LocalAIState *state;

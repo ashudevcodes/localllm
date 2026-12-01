@@ -122,6 +122,9 @@ int main(int argc, char **argv)
             INFO("Using requested model: %s", cfg.model);
         }
 
+        if (backend == GPU_BACKEND_CPU && !cfg.context_overridden)
+            cfg.context = CPU_CONTEXT;
+
         ollama_install_if_needed(state, backend);
 
         char *ollama_version[] = {"ollama", "--version", NULL};
@@ -129,6 +132,13 @@ int main(int argc, char **argv)
 
         ollama_setup_server(state, cfg.context, backend);
         ollama_pull_model(cfg.model);
+        if (backend == GPU_BACKEND_CPU)
+        {
+            char cpu_model[sizeof(cfg.model)];
+            ollama_apply_cpu_profile(state, cfg.model, cfg.context, cpu_model,
+                                     sizeof(cpu_model));
+            snprintf(cfg.model, sizeof(cfg.model), "%s", cpu_model);
+        }
         ollama_test_inference(state, cfg.model);
         ollama_report_placement(backend);
     }
