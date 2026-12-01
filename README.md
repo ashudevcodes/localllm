@@ -66,8 +66,14 @@ sudo apt-get update
 sudo apt-get install -y build-essential
 make
 ```
+
 ## Dependencies
+
 - Official [Ollama](https://ollama.com) installer and `ollama` for model management/inference.
 - Bun for [Libre WebUI](https://librewebui.org/) and the [humanizer](https://github.com/blader/humanizer) skill. 
 - Official [OpenCode](https://opencode.ai/) installer for `--opencode`.
 - Official [RTK](https://www.rtk-ai.app/) installer (`rtk-ai/rtk`) for `--rtk`
+
+## License
+
+MIT. See [LICENSE](LICENSE).
