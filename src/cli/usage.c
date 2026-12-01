@@ -44,8 +44,8 @@ void usage(const char *program)
     option("--cpu-only", "Force CPU inference even when a GPU is available");
     printf("    Default GPU model: %s\n", GPU_MODEL);
     printf("    Default CPU model: %s\n", CPU_MODEL);
-    printf("    CPU profile: %s%s with num_threads=%d, num_ctx=%d\n", CPU_MODEL,
-           CPU_MODEL_SUFFIX, CPU_NUM_THREADS, CPU_CONTEXT);
+    printf("    CPU profile: %s%s with num_ctx=%d (Ollama sets threads)\n",
+           CPU_MODEL, CPU_MODEL_SUFFIX, CPU_CONTEXT);
 
     puts("\nComponent options:");
     optionf("--webui-port PORT",

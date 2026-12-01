@@ -341,15 +341,15 @@ void ollama_apply_cpu_profile(const LocalAIState *state, const char *model,
         fail("Cannot write the CPU Modelfile: %s", strerror(errno));
     fprintf(fp,
             "FROM %s\n"
-            "PARAMETER num_threads %d\n"
             "PARAMETER num_ctx %d\n",
-            model, CPU_NUM_THREADS, context);
+            model, context);
     if (fclose(fp) != 0)
         fail("Cannot write the CPU Modelfile: %s", strerror(errno));
     (void)chmod(modelfile, 0600);
 
-    INFO("Deriving %s with num_threads=%d and num_ctx=%d for CPU inference.",
-         result, CPU_NUM_THREADS, context);
+    INFO("Deriving %s with num_ctx=%d for CPU inference (Ollama selects "
+         "threads).",
+         result, context);
     char *argv[] = {"ollama", "create", result, "-f", (char *)modelfile, NULL};
     if (run_command("ollama", argv) != 0)
         fail("Could not create the CPU model %s.", result);

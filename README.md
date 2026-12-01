@@ -38,8 +38,8 @@ Nothing is installed unless you select a component. Running `./localai` with no 
 
 --doctor             Diagnose the environment without installing anything
 
---model NAME         Ollama model (default: qwen3.5:2b on CPU, GPU model otherwise)
---context TOKENS     Context length (default: 4096)
+--model NAME         Ollama model (default: qwen3:8b on CPU, GPU model otherwise)
+--context TOKENS     Context length (default: 4096; CPU profile: 8192)
 --cpu-only           Force CPU inference even if a supported GPU is available
 
 --webui-port PORT    Preferred Libre WebUI port (default: 8080)
@@ -54,6 +54,8 @@ Nothing is installed unless you select a component. Running `./localai` with no 
 
 -h, --help           Show help
 ```
+
+When no GPU is available, LocalAI creates `<model>-localai` with `num_ctx=8192`; pass `--context` to override it. Ollama chooses the CPU thread count itself.
 
 The stop commands stop the matching server processes and keep downloaded models, chat data, and configuration. They do not uninstall Ollama or Libre WebUI.
 
