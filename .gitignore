@@ -3,4 +3,4 @@
 !.gitignore
 !.clang-format
 /build
-/localai
+/localllm

@@ -67,7 +67,7 @@ int main(int argc, char **argv)
     char *opencode_url = NULL;
     char *rtk_version = NULL;
     char *humanizer_version = NULL;
-    LocalAIState *state;
+    LocalLLMState *state;
 
     parse_args(argc, argv, &cfg);
 
@@ -96,11 +96,11 @@ int main(int argc, char **argv)
         return EXIT_SUCCESS;
     }
 
-    printf("\nLocalAI setup\n");
+    printf("\nLocalLLM setup\n");
     print_components(&cfg);
     putchar('\n');
     if (!os_is_ubuntu())
-        fail("LocalAI requires Ubuntu 24.04 or a compatible Colab runtime.");
+        fail("LocalLLM requires Ubuntu 24.04 or a compatible Colab runtime.");
 
     /* Shared OS/Python tools are installed only for an explicit setup. */
     install_dependencies();

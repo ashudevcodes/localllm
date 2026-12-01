@@ -46,7 +46,7 @@ static char *resolve_rtk(void)
     return NULL;
 }
 
-static void install_rtk(const LocalAIState *state, char *installer_path,
+static void install_rtk(const LocalLLMState *state, char *installer_path,
                         size_t capacity)
 {
     INFO("Installing RTK.");
@@ -79,7 +79,7 @@ static char *read_rtk_version(const char *rtk_path)
 
 /* Run `rtk init` without a TTY: prompts fall back to their defaults, and
    --auto-patch applies the hook/plugin changes that would otherwise ask. */
-static int run_init(const LocalAIState *state, const char *rtk_path)
+static int run_init(const LocalLLMState *state, const char *rtk_path)
 {
     pid_t pid = fork();
     int rc;
@@ -91,7 +91,7 @@ static int run_init(const LocalAIState *state, const char *rtk_path)
     }
     if (pid == 0)
     {
-        const char *log_path = state_log_path(state, LOCALAI_SERVICE_RTK);
+        const char *log_path = state_log_path(state, LOCALLLM_SERVICE_RTK);
         int fd = open(log_path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
         if (fd >= 0)
         {
@@ -106,11 +106,11 @@ static int run_init(const LocalAIState *state, const char *rtk_path)
         _exit(127);
     }
     rc = wait_child(pid);
-    (void)chmod(state_log_path(state, LOCALAI_SERVICE_RTK), 0600);
+    (void)chmod(state_log_path(state, LOCALLLM_SERVICE_RTK), 0600);
     return rc;
 }
 
-char *rtk_setup(const struct Config *cfg, const LocalAIState *state)
+char *rtk_setup(const struct Config *cfg, const LocalLLMState *state)
 {
     char installer_path[PATH_MAX];
     char *rtk_path;
@@ -143,7 +143,7 @@ char *rtk_setup(const struct Config *cfg, const LocalAIState *state)
 
     if (rc != 0)
         WARN("'rtk init' exited with status %d. Check %s.", rc,
-             state_log_path(state, LOCALAI_SERVICE_RTK));
+             state_log_path(state, LOCALLLM_SERVICE_RTK));
     else
         OK("RTK hooks registered (Claude Code + OpenCode).");
 
@@ -154,6 +154,6 @@ char *rtk_setup(const struct Config *cfg, const LocalAIState *state)
     INFO("RTK telemetry consent was left unchanged (opt in with "
          "'rtk telemetry enable').");
     INFO("Init details were saved to %s",
-         state_log_path(state, LOCALAI_SERVICE_RTK));
+         state_log_path(state, LOCALLLM_SERVICE_RTK));
     return version;
 }

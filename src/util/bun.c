@@ -39,7 +39,7 @@ static char *resolve_bun(void)
     return NULL;
 }
 
-char *bun_resolve(const LocalAIState *state)
+char *bun_resolve(const LocalLLMState *state)
 {
     char installer[PATH_MAX];
     char *bun = resolve_bun();

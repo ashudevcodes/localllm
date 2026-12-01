@@ -51,19 +51,19 @@ static void searxng_child_setup(void *ctx)
      */
     const char *contact_url = getenv("SEARXNG_CONTACT_URL");
     if (!contact_url || !*contact_url)
-        setenv("SEARXNG_CONTACT_URL", "mailto:localai@localhost", 1);
+        setenv("SEARXNG_CONTACT_URL", "mailto:localllm@localhost", 1);
     setenv("PYTHONUNBUFFERED", "1", 1);
 }
 
-static pid_t spawn_searxng(const LocalAIState *state, int port)
+static pid_t spawn_searxng(const LocalLLMState *state, int port)
 {
     struct SearxngChild child = {
         .port = port,
-        .settings_path = state_asset(state, LOCALAI_ASSET_SEARXNG_SETTINGS)};
-    char *args[] = {(char *)state_asset(state, LOCALAI_ASSET_SEARXNG_PYTHON),
+        .settings_path = state_asset(state, LOCALLLM_ASSET_SEARXNG_SETTINGS)};
+    char *args[] = {(char *)state_asset(state, LOCALLLM_ASSET_SEARXNG_PYTHON),
                     "-m", "searx.webapp", NULL};
-    return spawn_detached(state_log_path(state, LOCALAI_SERVICE_SEARXNG),
-                          state_asset(state, LOCALAI_ASSET_SEARXNG_DIR),
+    return spawn_detached(state_log_path(state, LOCALLLM_SERVICE_SEARXNG),
+                          state_asset(state, LOCALLLM_ASSET_SEARXNG_DIR),
                           searxng_child_setup, &child, args);
 }
 
@@ -78,7 +78,7 @@ static void write_searxng_settings(const char *path, const char *secret,
             "use_default_settings: true\n"
             "general:\n"
             "  debug: false\n"
-            "  instance_name: LocalAI-SearXNG\n"
+            "  instance_name: LocalLLM-SearXNG\n"
             "  contact_url: \"$SEARXNG_CONTACT_URL\"\n"
             "search:\n"
             "  formats:\n"
@@ -116,7 +116,7 @@ static void write_searxng_limiter_config(const char *path)
      * dependency.  An empty, valid TOML override file keeps SearXNG from
      * warning that its optional limiter configuration file is missing.
      */
-    if (fputs("# LocalAI: request limiter is disabled for this loopback-only "
+    if (fputs("# LocalLLM: request limiter is disabled for this loopback-only "
               "instance.\n",
               fp) == EOF)
     {
@@ -128,16 +128,16 @@ static void write_searxng_limiter_config(const char *path)
     (void)chmod(path, 0600);
 }
 
-void searxng_setup(const struct Config *cfg, const LocalAIState *state)
+void searxng_setup(const struct Config *cfg, const LocalLLMState *state)
 {
     char secret[80] = {0};
-    const char *searxng_dir = state_asset(state, LOCALAI_ASSET_SEARXNG_DIR);
-    const char *python = state_asset(state, LOCALAI_ASSET_SEARXNG_PYTHON);
-    const char *venv_dir = state_asset(state, LOCALAI_ASSET_SEARXNG_VENV_DIR);
+    const char *searxng_dir = state_asset(state, LOCALLLM_ASSET_SEARXNG_DIR);
+    const char *python = state_asset(state, LOCALLLM_ASSET_SEARXNG_PYTHON);
+    const char *venv_dir = state_asset(state, LOCALLLM_ASSET_SEARXNG_VENV_DIR);
     const char *settings_path =
-        state_asset(state, LOCALAI_ASSET_SEARXNG_SETTINGS);
+        state_asset(state, LOCALLLM_ASSET_SEARXNG_SETTINGS);
     const char *limiter_path =
-        state_asset(state, LOCALAI_ASSET_SEARXNG_LIMITER);
+        state_asset(state, LOCALLLM_ASSET_SEARXNG_LIMITER);
     char *system_deps[] = {"apt-get",
                            "install",
                            "-y",
@@ -202,7 +202,7 @@ void searxng_setup(const struct Config *cfg, const LocalAIState *state)
     if (run_command(python, pip_install) != 0)
         fail("SearXNG Python installation failed.");
 
-    write_or_read_secret(state_asset(state, LOCALAI_ASSET_SEARXNG_SECRET),
+    write_or_read_secret(state_asset(state, LOCALLLM_ASSET_SEARXNG_SECRET),
                          secret, sizeof(secret));
     write_searxng_settings(settings_path, secret, cfg->searxng_port);
     write_searxng_limiter_config(limiter_path);
@@ -220,7 +220,7 @@ void searxng_setup(const struct Config *cfg, const LocalAIState *state)
     pid_t pid = spawn_searxng(state, cfg->searxng_port);
     if (pid < 0)
         fail("Could not start SearXNG: %s", strerror(errno));
-    state_write_pid(state, LOCALAI_SERVICE_SEARXNG, pid);
+    state_write_pid(state, LOCALLLM_SERVICE_SEARXNG, pid);
 
     if (wait_for_ready(searxng_health_ready, cfg->searxng_port, 60, 2, pid))
     {
@@ -229,5 +229,5 @@ void searxng_setup(const struct Config *cfg, const LocalAIState *state)
         return;
     }
     fail("SearXNG did not start. Check %s",
-         state_log_path(state, LOCALAI_SERVICE_SEARXNG));
+         state_log_path(state, LOCALLLM_SERVICE_SEARXNG));
 }

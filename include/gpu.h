@@ -1,5 +1,5 @@
-#ifndef LOCALAI_GPU_H
-#define LOCALAI_GPU_H
+#ifndef LOCALLLM_GPU_H
+#define LOCALLLM_GPU_H
 
 #include <stdbool.h>
 

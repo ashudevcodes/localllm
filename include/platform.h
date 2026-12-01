@@ -1,5 +1,5 @@
-#ifndef LOCALAI_PLATFORM_H
-#define LOCALAI_PLATFORM_H
+#ifndef LOCALLLM_PLATFORM_H
+#define LOCALLLM_PLATFORM_H
 
 /*
  * This header must be included before any system header so the POSIX

@@ -44,7 +44,7 @@ static char *resolve_humanizer_skill(void)
     return NULL;
 }
 
-static bool install_with_bun(const LocalAIState *state)
+static bool install_with_bun(const LocalLLMState *state)
 {
     char *bun = bun_resolve(state);
     int rc;
@@ -165,7 +165,7 @@ static char *read_humanizer_version(const char *skill_path)
     return version;
 }
 
-char *humanizer_setup(const struct Config *cfg, const LocalAIState *state)
+char *humanizer_setup(const struct Config *cfg, const LocalLLMState *state)
 {
     char *skill_path;
     char *version = NULL;

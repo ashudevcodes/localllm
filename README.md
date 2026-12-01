@@ -5,24 +5,24 @@ A single native Linux executable that prepares Ollama, chooses a supported GPU w
 Target: [Ubuntu](https://releases.ubuntu.com/24.04/) 24.04
 - tried and tested on server machines, but good enough to run on local machines
 
-Nothing is installed unless you select a component. Running `./localai` with no options prints help.
+Nothing is installed unless you select a component. Running `./localllm` with no options prints help.
 
 ## Diagnose without installing
 
-`./localai --doctor` checks the OS, privileges, network, tools, GPU/driver, ports, state files, and installed components. It does not install, start, or stop anything.
+`./localllm --doctor` checks the OS, privileges, network, tools, GPU/driver, ports, state files, and installed components. It does not install, start, or stop anything.
 
 ```bash
-./localai --doctor
-./localai --doctor --ollama
-./localai --doctor --webui --webui-port 8080
+./localllm --doctor
+./localllm --doctor --ollama
+./localllm --doctor --webui --webui-port 8080
 ```
 
 ## Quick start
 
 ```bash
-./localai --ollama --webui --searxng
+./localllm --ollama --webui --searxng
 # or
-./localai --opencode --rtk --humanizer
+./localllm --opencode --rtk --humanizer
 ```
 
 ## Options
@@ -55,11 +55,11 @@ Nothing is installed unless you select a component. Running `./localai` with no 
 -h, --help           Show help
 ```
 
-When no GPU is available, LocalAI creates `<model>-localai` with `num_ctx=8192`; pass `--context` to override it. Ollama chooses the CPU thread count itself.
+When no GPU is available, LocalLLM creates `<model>-localllm` with `num_ctx=8192`; pass `--context` to override it. Ollama chooses the CPU thread count itself.
 
 The stop commands stop the matching server processes and keep downloaded models, chat data, and configuration. They do not uninstall Ollama or Libre WebUI.
 
-This program stores its state, logs, PID files, and persistent JWT secret under `~/.localai/`.
+This program stores its state, logs, PID files, and persistent JWT secret under `~/.localllm/`.
 
 ## Build from source
 

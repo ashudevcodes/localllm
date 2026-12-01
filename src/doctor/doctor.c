@@ -240,7 +240,7 @@ static void check_privileges(struct DoctorReport *report)
                       "will need a password.");
 }
 
-static void check_disk(struct DoctorReport *report, const LocalAIState *state)
+static void check_disk(struct DoctorReport *report, const LocalLLMState *state)
 {
     struct statvfs info;
     const char *dir = state_dir(state);
@@ -252,7 +252,7 @@ static void check_disk(struct DoctorReport *report, const LocalAIState *state)
     {
         doctor_report(report, DOCTOR_WARN,
                       "Could not read free disk space for %s.",
-                      dir ? dir : "~/.localai");
+                      dir ? dir : "~/.localllm");
         return;
     }
 
@@ -302,7 +302,7 @@ static void check_ram(struct DoctorReport *report)
         doctor_report(report, DOCTOR_OK, "Available RAM: %.1f GiB.", gib);
 }
 
-static void check_system(struct DoctorReport *report, const LocalAIState *state)
+static void check_system(struct DoctorReport *report, const LocalLLMState *state)
 {
     doctor_section("System");
     check_os(report);
@@ -522,8 +522,8 @@ static void check_secret(struct DoctorReport *report, const char *path,
                       label, (unsigned)(info.st_mode & 0777));
 }
 
-static void check_pid(struct DoctorReport *report, const LocalAIState *state,
-                      enum LocalAIService service, const char *label)
+static void check_pid(struct DoctorReport *report, const LocalLLMState *state,
+                      enum LocalLLMService service, const char *label)
 {
     const char *path = state_pid_path(state, service);
     char *content;
@@ -572,20 +572,20 @@ static void check_pid(struct DoctorReport *report, const LocalAIState *state,
     doctor_report(report, DOCTOR_OK, "%s: running (PID %ld).", label, value);
 }
 
-static void check_logs(struct DoctorReport *report, const LocalAIState *state)
+static void check_logs(struct DoctorReport *report, const LocalLLMState *state)
 {
     static const struct
     {
-        enum LocalAIService service;
+        enum LocalLLMService service;
         const char *label;
     } items[] = {
-        {LOCALAI_SERVICE_OLLAMA, "Ollama log"},
-        {LOCALAI_SERVICE_WEBUI, "WebUI log"},
-        {LOCALAI_SERVICE_COMFYUI, "ComfyUI log"},
-        {LOCALAI_SERVICE_SEARXNG, "SearXNG log"},
-        {LOCALAI_SERVICE_OPENCODE, "OpenCode log"},
-        {LOCALAI_SERVICE_RTK, "RTK log"},
-        {LOCALAI_SERVICE_HUMANIZER, "Humanizer log"},
+        {LOCALLLM_SERVICE_OLLAMA, "Ollama log"},
+        {LOCALLLM_SERVICE_WEBUI, "WebUI log"},
+        {LOCALLLM_SERVICE_COMFYUI, "ComfyUI log"},
+        {LOCALLLM_SERVICE_SEARXNG, "SearXNG log"},
+        {LOCALLLM_SERVICE_OPENCODE, "OpenCode log"},
+        {LOCALLLM_SERVICE_RTK, "RTK log"},
+        {LOCALLLM_SERVICE_HUMANIZER, "Humanizer log"},
     };
 
     for (size_t i = 0; i < sizeof(items) / sizeof(items[0]); ++i)
@@ -607,7 +607,7 @@ static void check_logs(struct DoctorReport *report, const LocalAIState *state)
     }
 }
 
-static void check_state(struct DoctorReport *report, const LocalAIState *state)
+static void check_state(struct DoctorReport *report, const LocalLLMState *state)
 {
     const char *dir = state_dir(state);
     struct stat info;
@@ -639,14 +639,14 @@ static void check_state(struct DoctorReport *report, const LocalAIState *state)
         doctor_report(report, DOCTOR_FAIL, "Cannot stat the state directory.");
     }
 
-    check_secret(report, state_asset(state, LOCALAI_ASSET_JWT), "JWT secret");
-    check_secret(report, state_asset(state, LOCALAI_ASSET_SEARXNG_SECRET),
+    check_secret(report, state_asset(state, LOCALLLM_ASSET_JWT), "JWT secret");
+    check_secret(report, state_asset(state, LOCALLLM_ASSET_SEARXNG_SECRET),
                  "SearXNG secret");
 
-    check_pid(report, state, LOCALAI_SERVICE_OLLAMA, "Ollama");
-    check_pid(report, state, LOCALAI_SERVICE_WEBUI, "WebUI");
-    check_pid(report, state, LOCALAI_SERVICE_COMFYUI, "ComfyUI");
-    check_pid(report, state, LOCALAI_SERVICE_SEARXNG, "SearXNG");
+    check_pid(report, state, LOCALLLM_SERVICE_OLLAMA, "Ollama");
+    check_pid(report, state, LOCALLLM_SERVICE_WEBUI, "WebUI");
+    check_pid(report, state, LOCALLLM_SERVICE_COMFYUI, "ComfyUI");
+    check_pid(report, state, LOCALLLM_SERVICE_SEARXNG, "SearXNG");
 
     check_logs(report, state);
 }
@@ -748,10 +748,10 @@ static void check_webui(struct DoctorReport *report, const struct Config *cfg)
 }
 
 static void check_comfyui(struct DoctorReport *report, const struct Config *cfg,
-                          const LocalAIState *state)
+                          const LocalLLMState *state)
 {
-    const char *dir = state_asset(state, LOCALAI_ASSET_COMFYUI_DIR);
-    const char *python = state_asset(state, LOCALAI_ASSET_COMFYUI_PYTHON);
+    const char *dir = state_asset(state, LOCALLLM_ASSET_COMFYUI_DIR);
+    const char *python = state_asset(state, LOCALLLM_ASSET_COMFYUI_PYTHON);
     char main_script[PATH_MAX];
     char torch_output[512] = {0};
 
@@ -806,11 +806,11 @@ static void check_comfyui(struct DoctorReport *report, const struct Config *cfg,
 }
 
 static void check_searxng(struct DoctorReport *report,
-                          const LocalAIState *state)
+                          const LocalLLMState *state)
 {
-    const char *python = state_asset(state, LOCALAI_ASSET_SEARXNG_PYTHON);
-    const char *settings = state_asset(state, LOCALAI_ASSET_SEARXNG_SETTINGS);
-    const char *limiter = state_asset(state, LOCALAI_ASSET_SEARXNG_LIMITER);
+    const char *python = state_asset(state, LOCALLLM_ASSET_SEARXNG_PYTHON);
+    const char *settings = state_asset(state, LOCALLLM_ASSET_SEARXNG_SETTINGS);
+    const char *limiter = state_asset(state, LOCALLLM_ASSET_SEARXNG_LIMITER);
 
     doctor_section("SearXNG");
 
@@ -835,9 +835,9 @@ static void check_searxng(struct DoctorReport *report,
 }
 
 static void check_opencode(struct DoctorReport *report,
-                           const struct Config *cfg, const LocalAIState *state)
+                           const struct Config *cfg, const LocalLLMState *state)
 {
-    const char *log = state_log_path(state, LOCALAI_SERVICE_OPENCODE);
+    const char *log = state_log_path(state, LOCALLLM_SERVICE_OPENCODE);
 
     doctor_section("OpenCode");
     doctor_tool(report, "opencode", cfg->opencode ? DOCTOR_FAIL : DOCTOR_WARN,
@@ -849,11 +849,11 @@ static void check_opencode(struct DoctorReport *report,
 }
 
 static void check_rtk(struct DoctorReport *report, const struct Config *cfg,
-                      const LocalAIState *state)
+                      const LocalLLMState *state)
 {
     char rtk_path[PATH_MAX];
     char version[128] = {0};
-    const char *log = state_log_path(state, LOCALAI_SERVICE_RTK);
+    const char *log = state_log_path(state, LOCALLLM_SERVICE_RTK);
 
     doctor_section("RTK");
     if (doctor_tool(report, "rtk", cfg->rtk ? DOCTOR_FAIL : DOCTOR_WARN,
@@ -919,12 +919,12 @@ static bool any_component(const struct Config *cfg)
            cfg->opencode || cfg->humanizer || cfg->rtk;
 }
 
-int doctor_run(const struct Config *cfg, const LocalAIState *state)
+int doctor_run(const struct Config *cfg, const LocalLLMState *state)
 {
     struct DoctorReport report = {0};
     bool all = !any_component(cfg);
 
-    printf("\nLocalAI doctor\n");
+    printf("\nLocalLLM doctor\n");
     printf("--------------\n");
     puts("Read-only diagnostics. Nothing is installed, started, or stopped.");
 

@@ -50,37 +50,37 @@ static void comfyui_child_setup(void *ctx)
     }
 }
 
-static pid_t spawn_comfyui(const LocalAIState *state, int port,
+static pid_t spawn_comfyui(const LocalLLMState *state, int port,
                            enum GpuBackend backend)
 {
     struct ComfyChild child = {.backend = backend};
-    const char *comfyui_dir = state_asset(state, LOCALAI_ASSET_COMFYUI_DIR);
+    const char *comfyui_dir = state_asset(state, LOCALLLM_ASSET_COMFYUI_DIR);
     char port_text[16];
     char main_script[PATH_MAX];
     snprintf(port_text, sizeof(port_text), "%d", port);
     if (snprintf(main_script, sizeof(main_script), "%s/main.py", comfyui_dir) >=
         (int)sizeof(main_script))
         return -1;
-    char *args[] = {(char *)state_asset(state, LOCALAI_ASSET_COMFYUI_PYTHON),
+    char *args[] = {(char *)state_asset(state, LOCALLLM_ASSET_COMFYUI_PYTHON),
                     main_script,
                     "--listen",
                     "127.0.0.1",
                     "--port",
                     port_text,
                     NULL};
-    return spawn_detached(state_log_path(state, LOCALAI_SERVICE_COMFYUI),
+    return spawn_detached(state_log_path(state, LOCALLLM_SERVICE_COMFYUI),
                           comfyui_dir, comfyui_child_setup, &child, args);
 }
 
-bool comfyui_setup(const struct Config *cfg, const LocalAIState *state,
+bool comfyui_setup(const struct Config *cfg, const LocalLLMState *state,
                    enum GpuBackend backend)
 {
     char *comfy_deps[] = {"apt-get",      "install",     "-y",
                           "curl",         "git",         "python3",
                           "python3-venv", "python3-pip", NULL};
-    const char *comfyui_dir = state_asset(state, LOCALAI_ASSET_COMFYUI_DIR);
-    const char *python = state_asset(state, LOCALAI_ASSET_COMFYUI_PYTHON);
-    const char *venv_dir = state_asset(state, LOCALAI_ASSET_COMFYUI_VENV_DIR);
+    const char *comfyui_dir = state_asset(state, LOCALLLM_ASSET_COMFYUI_DIR);
+    const char *python = state_asset(state, LOCALLLM_ASSET_COMFYUI_PYTHON);
+    const char *venv_dir = state_asset(state, LOCALLLM_ASSET_COMFYUI_VENV_DIR);
 
     INFO("Installing ComfyUI system packages.");
     if (run_privileged(comfy_deps) != 0)
@@ -139,7 +139,7 @@ bool comfyui_setup(const struct Config *cfg, const LocalAIState *state,
     pid_t pid = spawn_comfyui(state, cfg->comfyui_port, backend);
     if (pid < 0)
         fail("Could not start ComfyUI: %s", strerror(errno));
-    state_write_pid(state, LOCALAI_SERVICE_COMFYUI, pid);
+    state_write_pid(state, LOCALLLM_SERVICE_COMFYUI, pid);
 
     if (wait_for_ready(comfyui_ready, cfg->comfyui_port, 90, 2, pid))
     {
@@ -147,6 +147,6 @@ bool comfyui_setup(const struct Config *cfg, const LocalAIState *state,
         return true;
     }
     WARN("ComfyUI did not start. Check %s",
-         state_log_path(state, LOCALAI_SERVICE_COMFYUI));
+         state_log_path(state, LOCALLLM_SERVICE_COMFYUI));
     return false;
 }

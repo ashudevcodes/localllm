@@ -23,7 +23,7 @@
 #include <time.h>
 #include <unistd.h>
 
-static bool stop_managed_ollama(const LocalAIState *state);
+static bool stop_managed_ollama(const LocalLLMState *state);
 
 static bool api_ready(int ignored)
 {
@@ -31,9 +31,9 @@ static bool api_ready(int ignored)
     return http_probe(OLLAMA_API "/api/version", 2);
 }
 
-static void mark_gpu_installer_checked(const LocalAIState *state)
+static void mark_gpu_installer_checked(const LocalLLMState *state)
 {
-    const char *marker = state_asset(state, LOCALAI_ASSET_GPU_MARKER);
+    const char *marker = state_asset(state, LOCALLLM_ASSET_GPU_MARKER);
     int fd = open(marker, O_WRONLY | O_CREAT | O_TRUNC, 0600);
     if (fd < 0)
     {
@@ -45,11 +45,11 @@ static void mark_gpu_installer_checked(const LocalAIState *state)
     (void)chmod(marker, 0600);
 }
 
-void ollama_install_if_needed(const LocalAIState *state,
+void ollama_install_if_needed(const LocalLLMState *state,
                               enum GpuBackend backend)
 {
     bool installed = command_exists("ollama");
-    const char *marker = state_asset(state, LOCALAI_ASSET_GPU_MARKER);
+    const char *marker = state_asset(state, LOCALLLM_ASSET_GPU_MARKER);
     bool gpu_refresh_needed =
         installed && backend != GPU_BACKEND_CPU && !path_exists(marker);
 
@@ -68,9 +68,9 @@ void ollama_install_if_needed(const LocalAIState *state,
             if (!stop_managed_ollama(state))
             {
                 WARN("An Ollama server is already running but is not managed "
-                     "by LocalAI.");
-                WARN("Run './localai --stop-ollama' to stop it, then rerun "
-                     "LocalAI to refresh GPU support.");
+                     "by LocalLLM.");
+                WARN("Run './localllm --stop-ollama' to stop it, then rerun "
+                     "LocalLLM to refresh GPU support.");
                 return;
             }
             for (int attempt = 0; attempt < 30 && api_ready(0); ++attempt)
@@ -107,7 +107,7 @@ void ollama_install_if_needed(const LocalAIState *state,
     OK("Ollama is installed.");
 }
 
-static int write_systemd_override(const LocalAIState *state, int context,
+static int write_systemd_override(const LocalLLMState *state, int context,
                                   enum GpuBackend backend)
 {
     char temp_file[PATH_MAX];
@@ -140,7 +140,7 @@ static int write_systemd_override(const LocalAIState *state, int context,
     }
     else
     {
-        /* Clear CPU masks possibly left by an older LocalAI configuration. */
+        /* Clear CPU masks possibly left by an older LocalLLM configuration. */
         fprintf(fp,
                 "UnsetEnvironment=CUDA_VISIBLE_DEVICES HIP_VISIBLE_DEVICES "
                 "ROCR_VISIBLE_DEVICES GGML_VK_VISIBLE_DEVICES OLLAMA_VULKAN\n");
@@ -179,16 +179,16 @@ static void ollama_child_setup(void *ctx)
     setenv("OLLAMA_KEEP_ALIVE", "5m", 1);
 }
 
-static pid_t spawn_ollama_server(const LocalAIState *state, int context,
+static pid_t spawn_ollama_server(const LocalLLMState *state, int context,
                                  enum GpuBackend backend)
 {
     struct OllamaChild child = {.context = context, .backend = backend};
     char *args[] = {"ollama", "serve", NULL};
-    return spawn_detached(state_log_path(state, LOCALAI_SERVICE_OLLAMA), NULL,
+    return spawn_detached(state_log_path(state, LOCALLLM_SERVICE_OLLAMA), NULL,
                           ollama_child_setup, &child, args);
 }
 
-static bool managed_ollama_pidfile(const char *path, const LocalAIState *state)
+static bool managed_ollama_pidfile(const char *path, const LocalLLMState *state)
 {
     FILE *fp = fopen(path, "r");
     long pid_value;
@@ -201,10 +201,10 @@ static bool managed_ollama_pidfile(const char *path, const LocalAIState *state)
         return false;
     }
     fclose(fp);
-    return process_matches((pid_t)pid_value, LOCALAI_SERVICE_OLLAMA, state);
+    return process_matches((pid_t)pid_value, LOCALLLM_SERVICE_OLLAMA, state);
 }
 
-static bool stop_managed_ollama(const LocalAIState *state)
+static bool stop_managed_ollama(const LocalLLMState *state)
 {
     char legacy_pid[PATH_MAX];
     const char *home = getenv("HOME");
@@ -218,7 +218,7 @@ static bool stop_managed_ollama(const LocalAIState *state)
     if (home && snprintf(legacy_generic, sizeof(legacy_generic),
                          "%s/ollama.pid", home) < (int)sizeof(legacy_generic))
         candidates[count++] = legacy_generic;
-    candidates[count++] = state_pid_path(state, LOCALAI_SERVICE_OLLAMA);
+    candidates[count++] = state_pid_path(state, LOCALLLM_SERVICE_OLLAMA);
 
     for (size_t i = 0; i < count; ++i)
     {
@@ -259,7 +259,7 @@ static bool stop_managed_ollama(const LocalAIState *state)
     return false;
 }
 
-void ollama_setup_server(const LocalAIState *state, int context,
+void ollama_setup_server(const LocalLLMState *state, int context,
                          enum GpuBackend backend)
 {
     if (systemd_is_running())
@@ -292,9 +292,9 @@ void ollama_setup_server(const LocalAIState *state, int context,
             else
             {
                 OK("Ollama is already running; reusing it.");
-                WARN("LocalAI did not start this server, so it cannot change "
+                WARN("LocalLLM did not start this server, so it cannot change "
                      "its CPU/GPU settings.");
-                WARN("Stop it manually and rerun LocalAI to change modes.");
+                WARN("Stop it manually and rerun LocalLLM to change modes.");
                 return;
             }
         }
@@ -304,7 +304,7 @@ void ollama_setup_server(const LocalAIState *state, int context,
         pid_t pid = spawn_ollama_server(state, context, backend);
         if (pid < 0)
             fail("Could not start Ollama: %s", strerror(errno));
-        state_write_pid(state, LOCALAI_SERVICE_OLLAMA, pid);
+        state_write_pid(state, LOCALLLM_SERVICE_OLLAMA, pid);
     }
 
     INFO("Waiting for Ollama API at %s.", OLLAMA_API);
@@ -314,7 +314,7 @@ void ollama_setup_server(const LocalAIState *state, int context,
         return;
     }
     fail("Ollama API did not become ready. Check %s",
-         state_log_path(state, LOCALAI_SERVICE_OLLAMA));
+         state_log_path(state, LOCALLLM_SERVICE_OLLAMA));
 }
 
 void ollama_pull_model(const char *model)
@@ -326,10 +326,10 @@ void ollama_pull_model(const char *model)
     OK("Model is available: %s", model);
 }
 
-void ollama_apply_cpu_profile(const LocalAIState *state, const char *model,
+void ollama_apply_cpu_profile(const LocalLLMState *state, const char *model,
                               int context, char *result, size_t result_size)
 {
-    const char *modelfile = state_asset(state, LOCALAI_ASSET_CPU_MODELFILE);
+    const char *modelfile = state_asset(state, LOCALLLM_ASSET_CPU_MODELFILE);
     FILE *fp;
 
     if (snprintf(result, result_size, "%s%s", model, CPU_MODEL_SUFFIX) >=
@@ -356,30 +356,30 @@ void ollama_apply_cpu_profile(const LocalAIState *state, const char *model,
     OK("CPU model ready: %s", result);
 }
 
-static void write_inference_request(const LocalAIState *state,
+static void write_inference_request(const LocalLLMState *state,
                                     const char *model)
 {
     const char *request_path =
-        state_asset(state, LOCALAI_ASSET_INFERENCE_REQUEST);
+        state_asset(state, LOCALLLM_ASSET_INFERENCE_REQUEST);
     FILE *fp = fopen(request_path, "w");
     if (!fp)
         fail("Cannot write inference request: %s", strerror(errno));
     fprintf(
         fp,
         "{\"model\":\"%s\",\"messages\":[{\"role\":\"user\","
-        "\"content\":\"Reply exactly with this token: LOCALAI_INFERENCE_OK\"}],"
+        "\"content\":\"Reply exactly with this token: LOCALLLM_INFERENCE_OK\"}],"
         "\"think\":false,\"stream\":false,"
         "\"options\":{\"num_predict\":64}}\n",
         model);
     fclose(fp);
 }
 
-void ollama_test_inference(const LocalAIState *state, const char *model)
+void ollama_test_inference(const LocalLLMState *state, const char *model)
 {
     const char *request_path =
-        state_asset(state, LOCALAI_ASSET_INFERENCE_REQUEST);
+        state_asset(state, LOCALLLM_ASSET_INFERENCE_REQUEST);
     const char *response_path =
-        state_asset(state, LOCALAI_ASSET_INFERENCE_RESPONSE);
+        state_asset(state, LOCALLLM_ASSET_INFERENCE_RESPONSE);
     char *argv[] = {"curl",
                     "-fsS",
                     "--max-time",
@@ -402,13 +402,13 @@ void ollama_test_inference(const LocalAIState *state, const char *model)
     INFO("Testing chat inference (think=false).");
     if (run_command("curl", argv) != 0)
         fail("Inference request failed. Check the model, API and %s",
-             state_log_path(state, LOCALAI_SERVICE_OLLAMA));
+             state_log_path(state, LOCALLLM_SERVICE_OLLAMA));
 
     response = read_entire_file(response_path);
     if (!response)
         fail("Could not read the inference response.");
 
-    if (!strstr(response, "LOCALAI_INFERENCE_OK"))
+    if (!strstr(response, "LOCALLLM_INFERENCE_OK"))
     {
         fprintf(stderr, "\nRaw response:\n%s\n", response);
         free(response);
@@ -417,7 +417,7 @@ void ollama_test_inference(const LocalAIState *state, const char *model)
     }
 
     free(response);
-    OK("Inference test passed: model generated LOCALAI_INFERENCE_OK.");
+    OK("Inference test passed: model generated LOCALLLM_INFERENCE_OK.");
 }
 
 void ollama_report_placement(enum GpuBackend backend)

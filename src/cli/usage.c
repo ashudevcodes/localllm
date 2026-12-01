@@ -24,7 +24,7 @@ static void option(const char *flags, const char *description)
 void usage(const char *program)
 {
     printf("Usage: %s [options]\n\n", program);
-    puts("LocalAI installs only the components you select.");
+    puts("LocalLLM installs only the components you select.");
     puts("Run with no options to print this help. Nothing is installed by "
          "default.");
 

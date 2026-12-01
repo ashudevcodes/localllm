@@ -15,16 +15,16 @@ static void print_url(const char *label, int port)
            port);
 }
 
-static void print_log(const LocalAIState *state, enum LocalAIService service,
+static void print_log(const LocalLLMState *state, enum LocalLLMService service,
                       const char *label)
 {
     printf("%-12s: %s\n", label, state_log_path(state, service));
 }
 
-void print_summary(const struct Config *cfg, const LocalAIState *state,
+void print_summary(const struct Config *cfg, const LocalLLMState *state,
                    enum GpuBackend backend, const struct RunResults *results)
 {
-    printf("\nLocalAI setup summary\n");
+    printf("\nLocalLLM setup summary\n");
     printf("---------------------\n");
     printf("State       : %s\n", state_dir(state));
 
@@ -34,7 +34,7 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
         printf("Backend     : %s\n", gpu_backend_name(backend));
         printf("Context     : %d\n", cfg->context);
         printf("Ollama API  : %s\n", OLLAMA_API);
-        print_log(state, LOCALAI_SERVICE_OLLAMA, "Ollama log");
+        print_log(state, LOCALLLM_SERVICE_OLLAMA, "Ollama log");
     }
 
     if (cfg->webui)
@@ -43,7 +43,7 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
             print_url("WebUI", results->webui_port);
         else
             puts("WebUI       : not started (see the log below)");
-        print_log(state, LOCALAI_SERVICE_WEBUI, "WebUI log");
+        print_log(state, LOCALLLM_SERVICE_WEBUI, "WebUI log");
     }
 
     if (cfg->comfyui)
@@ -52,7 +52,7 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
             print_url("ComfyUI", cfg->comfyui_port);
         else
             puts("ComfyUI     : not started (see the log below)");
-        print_log(state, LOCALAI_SERVICE_COMFYUI, "ComfyUI log");
+        print_log(state, LOCALLLM_SERVICE_COMFYUI, "ComfyUI log");
     }
 
     if (cfg->searxng)
@@ -61,7 +61,7 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
         printf("Search API  : "
                "http://127.0.0.1:%d/search?q=query&format=json\n",
                cfg->searxng_port);
-        print_log(state, LOCALAI_SERVICE_SEARXNG, "SearXNG log");
+        print_log(state, LOCALLLM_SERVICE_SEARXNG, "SearXNG log");
     }
 
     if (cfg->opencode)
@@ -71,7 +71,7 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
                    results->opencode_pair_url);
         else
             puts("OpenCode    : no pairing link (see the log below)");
-        print_log(state, LOCALAI_SERVICE_OPENCODE, "OpenCode log");
+        print_log(state, LOCALLLM_SERVICE_OPENCODE, "OpenCode log");
     }
 
     if (cfg->humanizer)
@@ -80,7 +80,7 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
             printf("Humanizer   : %s\n", results->humanizer_version);
         else
             puts("Humanizer   : installed");
-        print_log(state, LOCALAI_SERVICE_HUMANIZER, "Humanizer log");
+        print_log(state, LOCALLLM_SERVICE_HUMANIZER, "Humanizer log");
     }
 
     if (cfg->rtk)
@@ -89,14 +89,14 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
             printf("RTK         : %s\n", results->rtk_version);
         else
             puts("RTK         : installed");
-        print_log(state, LOCALAI_SERVICE_RTK, "RTK log");
+        print_log(state, LOCALLLM_SERVICE_RTK, "RTK log");
     }
 
     if (cfg->ollama)
     {
         puts("\nNext steps:");
         printf("  ollama run %s\n", cfg->model);
-        puts("  ./localai --stop-ollama");
+        puts("  ./localllm --stop-ollama");
     }
 
     if (cfg->searxng && cfg->webui)
@@ -110,5 +110,5 @@ void print_summary(const struct Config *cfg, const LocalAIState *state,
     }
 
     if (cfg->ollama || cfg->webui || cfg->comfyui || cfg->searxng)
-        puts("\nStop services with ./localai --stop-all.");
+        puts("\nStop services with ./localllm --stop-all.");
 }

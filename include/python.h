@@ -1,5 +1,5 @@
-#ifndef LOCALAI_PYTHON_H
-#define LOCALAI_PYTHON_H
+#ifndef LOCALLLM_PYTHON_H
+#define LOCALLLM_PYTHON_H
 
 #include <stdbool.h>
 

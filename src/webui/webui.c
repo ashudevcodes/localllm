@@ -42,7 +42,7 @@ static bool file_contains_case_insensitive(const char *path, const char *needle)
     return found;
 }
 
-static bool existing_libre_webui(const LocalAIState *state, int port)
+static bool existing_libre_webui(const LocalLLMState *state, int port)
 {
     char url[128];
     char temp_path[PATH_MAX];
@@ -90,7 +90,7 @@ static void webui_child_setup(void *ctx)
         setenv("SEARXNG_URL", child->searxng_url, 1);
 }
 
-static pid_t spawn_webui(const LocalAIState *state, const char *bun_path,
+static pid_t spawn_webui(const LocalLLMState *state, const char *bun_path,
                          const char *model, int port, const char *jwt_secret,
                          const char *searxng_url)
 {
@@ -102,11 +102,11 @@ static pid_t spawn_webui(const LocalAIState *state, const char *bun_path,
         (char *)bun_path, "x",           "--bun",        "libre-webui@latest",
         "--model",        (char *)model, "--ollama-url", OLLAMA_API,
         "--no-open",      NULL};
-    return spawn_detached(state_log_path(state, LOCALAI_SERVICE_WEBUI), NULL,
+    return spawn_detached(state_log_path(state, LOCALLLM_SERVICE_WEBUI), NULL,
                           webui_child_setup, &child, args);
 }
 
-static int choose_webui_port(const LocalAIState *state, int preferred,
+static int choose_webui_port(const LocalLLMState *state, int preferred,
                              bool *already_running)
 {
     *already_running = false;
@@ -123,7 +123,7 @@ static int choose_webui_port(const LocalAIState *state, int preferred,
     return -1;
 }
 
-int webui_setup(const struct Config *cfg, const LocalAIState *state)
+int webui_setup(const struct Config *cfg, const LocalLLMState *state)
 {
     bool already_running = false;
     char secret[80] = {0};
@@ -155,7 +155,7 @@ int webui_setup(const struct Config *cfg, const LocalAIState *state)
     if (!bun_path)
         fail("Could not set up Bun for Libre WebUI.");
 
-    write_or_read_secret(state_asset(state, LOCALAI_ASSET_JWT), secret,
+    write_or_read_secret(state_asset(state, LOCALLLM_ASSET_JWT), secret,
                          sizeof(secret));
     INFO("Starting Libre WebUI on 127.0.0.1:%d.", port);
     char searxng_url[128] = {0};
@@ -167,7 +167,7 @@ int webui_setup(const struct Config *cfg, const LocalAIState *state)
     free(bun_path);
     if (pid < 0)
         fail("Could not launch Libre WebUI: %s", strerror(errno));
-    state_write_pid(state, LOCALAI_SERVICE_WEBUI, pid);
+    state_write_pid(state, LOCALLLM_SERVICE_WEBUI, pid);
 
     char url[128];
     snprintf(url, sizeof(url), "http://127.0.0.1:%d/", port);
@@ -178,7 +178,7 @@ int webui_setup(const struct Config *cfg, const LocalAIState *state)
         return port;
     }
     WARN("Libre WebUI did not start. Check %s",
-         state_log_path(state, LOCALAI_SERVICE_WEBUI));
+         state_log_path(state, LOCALLLM_SERVICE_WEBUI));
     WARN("Ollama is still available at %s", OLLAMA_API);
     return -1;
 }

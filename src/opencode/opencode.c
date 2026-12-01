@@ -53,7 +53,7 @@ static char *resolve_opencode(void)
     return NULL;
 }
 
-static void install_opencode(const LocalAIState *state, char *installer_path,
+static void install_opencode(const LocalLLMState *state, char *installer_path,
                              size_t capacity)
 {
     INFO("Installing OpenCode.");
@@ -72,7 +72,7 @@ static void install_opencode(const LocalAIState *state, char *installer_path,
 }
 
 /* Run `opencode pair` with a hard timeout, writing its output to the log. */
-static int run_pair(const LocalAIState *state, const char *opencode_path)
+static int run_pair(const LocalLLMState *state, const char *opencode_path)
 {
     pid_t pid = fork();
     int rc;
@@ -84,7 +84,7 @@ static int run_pair(const LocalAIState *state, const char *opencode_path)
     }
     if (pid == 0)
     {
-        const char *log_path = state_log_path(state, LOCALAI_SERVICE_OPENCODE);
+        const char *log_path = state_log_path(state, LOCALLLM_SERVICE_OPENCODE);
         int fd = open(log_path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
         if (fd >= 0)
         {
@@ -98,7 +98,7 @@ static int run_pair(const LocalAIState *state, const char *opencode_path)
         _exit(127);
     }
     rc = wait_child(pid);
-    (void)chmod(state_log_path(state, LOCALAI_SERVICE_OPENCODE), 0600);
+    (void)chmod(state_log_path(state, LOCALLLM_SERVICE_OPENCODE), 0600);
     return rc;
 }
 
@@ -112,7 +112,7 @@ static char *first_url(char *text)
     return http;
 }
 
-char *opencode_setup(const struct Config *cfg, const LocalAIState *state)
+char *opencode_setup(const struct Config *cfg, const LocalLLMState *state)
 {
     char installer_path[PATH_MAX];
     char *opencode_path;
@@ -146,11 +146,11 @@ char *opencode_setup(const struct Config *cfg, const LocalAIState *state)
     if (rc != 0)
         WARN("'opencode pair' exited with status %d. Checking its output.", rc);
 
-    output = read_entire_file(state_log_path(state, LOCALAI_SERVICE_OPENCODE));
+    output = read_entire_file(state_log_path(state, LOCALLLM_SERVICE_OPENCODE));
     if (!output)
     {
         WARN("Could not read %s.",
-             state_log_path(state, LOCALAI_SERVICE_OPENCODE));
+             state_log_path(state, LOCALLLM_SERVICE_OPENCODE));
         return NULL;
     }
 
@@ -159,7 +159,7 @@ char *opencode_setup(const struct Config *cfg, const LocalAIState *state)
     {
         WARN("Could not find a pairing URL in 'opencode pair' output.");
         WARN("Raw output was saved to %s",
-             state_log_path(state, LOCALAI_SERVICE_OPENCODE));
+             state_log_path(state, LOCALLLM_SERVICE_OPENCODE));
         free(output);
         return NULL;
     }
@@ -177,7 +177,7 @@ char *opencode_setup(const struct Config *cfg, const LocalAIState *state)
     OK("OpenCode pairing URL: %s", result);
     INFO("The link works once and expires in about 5 minutes.");
     INFO("Pairing details were saved to %s",
-         state_log_path(state, LOCALAI_SERVICE_OPENCODE));
+         state_log_path(state, LOCALLLM_SERVICE_OPENCODE));
     free(output);
     return result;
 }

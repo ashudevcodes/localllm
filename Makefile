@@ -3,7 +3,7 @@ CFLAGS ?= -O2 -pipe -std=c11 -Wall -Wextra -Wpedantic
 CPPFLAGS ?= -Iinclude -D_POSIX_C_SOURCE=200809L
 LDFLAGS ?=
 
-TARGET := localai
+TARGET := localllm
 BUILD_DIR := build
 SOURCES := $(wildcard src/*.c src/*/*.c)
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
@@ -26,14 +26,14 @@ static: $(TARGET)
 
 clean:
 	rm -rf $(BUILD_DIR) $(TARGET)
-	rm -f "localLLM.zip"
+	rm -f "localllm.zip"
 
 fmt:
 	@clang-format -i $(SOURCES) $(HEADERS)
 
 zip:
-	@rm -f "localLLM.zip"
-	@zip -r "localLLM.zip" ../localllm
+	@rm -f "localllm.zip"
+	@zip -r "localllm.zip" ../localllm
 
 install: $(TARGET)
-	cp localai ~/.local/bin/
+	cp localllm ~/.local/bin/

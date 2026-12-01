@@ -1,5 +1,5 @@
-#ifndef LOCALAI_LOG_H
-#define LOCALAI_LOG_H
+#ifndef LOCALLLM_LOG_H
+#define LOCALLLM_LOG_H
 
 #include <stdarg.h>
 

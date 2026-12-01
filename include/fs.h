@@ -1,5 +1,5 @@
-#ifndef LOCALAI_FS_H
-#define LOCALAI_FS_H
+#ifndef LOCALLLM_FS_H
+#define LOCALLLM_FS_H
 
 #include <stdbool.h>
 

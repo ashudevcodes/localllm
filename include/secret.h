@@ -1,5 +1,5 @@
-#ifndef LOCALAI_SECRET_H
-#define LOCALAI_SECRET_H
+#ifndef LOCALLLM_SECRET_H
+#define LOCALLLM_SECRET_H
 
 #include <stddef.h>
 

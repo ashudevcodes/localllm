@@ -37,18 +37,18 @@ static bool contains_case_insensitive(const char *haystack, const char *needle)
 }
 
 static bool argv_has_token_match(char *argv0, char *raw, size_t length,
-                                 enum LocalAIService type,
-                                 const LocalAIState *state)
+                                 enum LocalLLMService type,
+                                 const LocalLLMState *state)
 {
     const char *base = strrchr(argv0, '/');
     base = base ? base + 1 : argv0;
 
-    if (type == LOCALAI_SERVICE_OLLAMA)
+    if (type == LOCALLLM_SERVICE_OLLAMA)
     {
         if (strcmp(base, "ollama") != 0)
             return false;
     }
-    else if (type == LOCALAI_SERVICE_WEBUI)
+    else if (type == LOCALLLM_SERVICE_WEBUI)
     {
         if (strcmp(base, "bun") != 0 && strcmp(base, "bunx") != 0 &&
             strcmp(base, "libre-webui") != 0)
@@ -58,9 +58,9 @@ static bool argv_has_token_match(char *argv0, char *raw, size_t length,
     {
         if (strcmp(base, "python") != 0 && strcmp(base, "python3") != 0)
             return false;
-        if (type == LOCALAI_SERVICE_SEARXNG &&
+        if (type == LOCALLLM_SERVICE_SEARXNG &&
             !contains_case_insensitive(
-                argv0, state_asset(state, LOCALAI_ASSET_SEARXNG_PYTHON)))
+                argv0, state_asset(state, LOCALLLM_ASSET_SEARXNG_PYTHON)))
             return false;
     }
 
@@ -72,7 +72,7 @@ static bool argv_has_token_match(char *argv0, char *raw, size_t length,
         if (arg_len == length - offset && raw[length - 1] != '\0')
             break;
 
-        if (type == LOCALAI_SERVICE_OLLAMA)
+        if (type == LOCALLLM_SERVICE_OLLAMA)
         {
             if (arg_len == 5 && memcmp(arg, "serve", 5) == 0)
                 return true;
@@ -84,15 +84,15 @@ static bool argv_has_token_match(char *argv0, char *raw, size_t length,
                 arg_len < sizeof(token) - 1 ? arg_len : sizeof(token) - 1;
             memcpy(token, arg, copy_len);
             token[copy_len] = '\0';
-            if (type == LOCALAI_SERVICE_WEBUI &&
+            if (type == LOCALLLM_SERVICE_WEBUI &&
                 contains_case_insensitive(token, "libre-webui"))
                 return true;
-            if (type == LOCALAI_SERVICE_COMFYUI &&
+            if (type == LOCALLLM_SERVICE_COMFYUI &&
                 contains_case_insensitive(
-                    token, state_asset(state, LOCALAI_ASSET_COMFYUI_DIR)) &&
+                    token, state_asset(state, LOCALLLM_ASSET_COMFYUI_DIR)) &&
                 contains_case_insensitive(token, "main.py"))
                 return true;
-            if (type == LOCALAI_SERVICE_SEARXNG &&
+            if (type == LOCALLLM_SERVICE_SEARXNG &&
                 contains_case_insensitive(token, "searx.webapp"))
                 return true;
         }
@@ -101,8 +101,8 @@ static bool argv_has_token_match(char *argv0, char *raw, size_t length,
     return false;
 }
 
-bool process_matches(pid_t pid, enum LocalAIService type,
-                     const LocalAIState *state)
+bool process_matches(pid_t pid, enum LocalLLMService type,
+                     const LocalLLMState *state)
 {
     char path[PATH_MAX];
     char raw[8192];
@@ -127,8 +127,8 @@ bool process_matches(pid_t pid, enum LocalAIService type,
     return argv_has_token_match(raw, raw, n, type, state);
 }
 
-static bool terminate_verified_process(pid_t pid, enum LocalAIService type,
-                                       const LocalAIState *state,
+static bool terminate_verified_process(pid_t pid, enum LocalLLMService type,
+                                       const LocalLLMState *state,
                                        const char *label)
 {
     if (!process_matches(pid, type, state))
@@ -179,8 +179,8 @@ static bool terminate_verified_process(pid_t pid, enum LocalAIService type,
     return false;
 }
 
-static bool stop_from_pidfile(const char *path, enum LocalAIService type,
-                              const LocalAIState *state, const char *label)
+static bool stop_from_pidfile(const char *path, enum LocalLLMService type,
+                              const LocalLLMState *state, const char *label)
 {
     FILE *fp = fopen(path, "r");
     long value;
@@ -216,8 +216,8 @@ static bool stop_from_pidfile(const char *path, enum LocalAIService type,
     return stopped;
 }
 
-static size_t collect_processes(enum LocalAIService type,
-                                const LocalAIState *state, pid_t *pids,
+static size_t collect_processes(enum LocalLLMService type,
+                                const LocalLLMState *state, pid_t *pids,
                                 size_t capacity)
 {
     DIR *dir = opendir("/proc");
@@ -242,8 +242,8 @@ static size_t collect_processes(enum LocalAIService type,
     return count;
 }
 
-static bool stop_process_family(enum LocalAIService type,
-                                const LocalAIState *state, const char *label)
+static bool stop_process_family(enum LocalLLMService type,
+                                const LocalLLMState *state, const char *label)
 {
     pid_t pids[128];
     size_t count =
@@ -261,7 +261,7 @@ static bool stop_process_family(enum LocalAIService type,
     return stopped_any;
 }
 
-static void stop_ollama_service(const LocalAIState *state)
+static void stop_ollama_service(const LocalLLMState *state)
 {
     bool stopped = false;
     if (systemd_is_running())
@@ -287,40 +287,40 @@ static void stop_ollama_service(const LocalAIState *state)
     const char *home = getenv("HOME");
     if (home && snprintf(legacy_cpu, sizeof(legacy_cpu), "%s/ollama-cpu.pid",
                          home) < (int)sizeof(legacy_cpu))
-        stopped |= stop_from_pidfile(legacy_cpu, LOCALAI_SERVICE_OLLAMA, state,
+        stopped |= stop_from_pidfile(legacy_cpu, LOCALLLM_SERVICE_OLLAMA, state,
                                      "Ollama");
     if (home && snprintf(legacy_generic, sizeof(legacy_generic),
                          "%s/ollama.pid", home) < (int)sizeof(legacy_generic))
-        stopped |= stop_from_pidfile(legacy_generic, LOCALAI_SERVICE_OLLAMA,
+        stopped |= stop_from_pidfile(legacy_generic, LOCALLLM_SERVICE_OLLAMA,
                                      state, "Ollama");
-    stopped |= stop_from_pidfile(state_pid_path(state, LOCALAI_SERVICE_OLLAMA),
-                                 LOCALAI_SERVICE_OLLAMA, state, "Ollama");
-    stopped |= stop_process_family(LOCALAI_SERVICE_OLLAMA, state, "Ollama");
+    stopped |= stop_from_pidfile(state_pid_path(state, LOCALLLM_SERVICE_OLLAMA),
+                                 LOCALLLM_SERVICE_OLLAMA, state, "Ollama");
+    stopped |= stop_process_family(LOCALLLM_SERVICE_OLLAMA, state, "Ollama");
     if (!stopped)
         INFO("No Ollama process is running.");
 }
 
-static void stop_comfyui_service(const LocalAIState *state)
+static void stop_comfyui_service(const LocalLLMState *state)
 {
     bool stopped =
-        stop_from_pidfile(state_pid_path(state, LOCALAI_SERVICE_COMFYUI),
-                          LOCALAI_SERVICE_COMFYUI, state, "ComfyUI");
-    stopped |= stop_process_family(LOCALAI_SERVICE_COMFYUI, state, "ComfyUI");
+        stop_from_pidfile(state_pid_path(state, LOCALLLM_SERVICE_COMFYUI),
+                          LOCALLLM_SERVICE_COMFYUI, state, "ComfyUI");
+    stopped |= stop_process_family(LOCALLLM_SERVICE_COMFYUI, state, "ComfyUI");
     if (!stopped)
         INFO("No ComfyUI process is running.");
 }
 
-static void stop_searxng_service(const LocalAIState *state)
+static void stop_searxng_service(const LocalLLMState *state)
 {
     bool stopped =
-        stop_from_pidfile(state_pid_path(state, LOCALAI_SERVICE_SEARXNG),
-                          LOCALAI_SERVICE_SEARXNG, state, "SearXNG");
-    stopped |= stop_process_family(LOCALAI_SERVICE_SEARXNG, state, "SearXNG");
+        stop_from_pidfile(state_pid_path(state, LOCALLLM_SERVICE_SEARXNG),
+                          LOCALLLM_SERVICE_SEARXNG, state, "SearXNG");
+    stopped |= stop_process_family(LOCALLLM_SERVICE_SEARXNG, state, "SearXNG");
     if (!stopped)
         INFO("No SearXNG process is running.");
 }
 
-static void stop_webui_service(const LocalAIState *state)
+static void stop_webui_service(const LocalLLMState *state)
 {
     bool stopped = false;
     char legacy_pid[PATH_MAX];
@@ -328,18 +328,18 @@ static void stop_webui_service(const LocalAIState *state)
 
     if (home && snprintf(legacy_pid, sizeof(legacy_pid), "%s/libre-webui.pid",
                          home) < (int)sizeof(legacy_pid))
-        stopped |= stop_from_pidfile(legacy_pid, LOCALAI_SERVICE_WEBUI, state,
+        stopped |= stop_from_pidfile(legacy_pid, LOCALLLM_SERVICE_WEBUI, state,
                                      "Libre WebUI");
-    stopped |= stop_from_pidfile(state_pid_path(state, LOCALAI_SERVICE_WEBUI),
-                                 LOCALAI_SERVICE_WEBUI, state, "Libre WebUI");
-    stopped |= stop_process_family(LOCALAI_SERVICE_WEBUI, state, "Libre WebUI");
+    stopped |= stop_from_pidfile(state_pid_path(state, LOCALLLM_SERVICE_WEBUI),
+                                 LOCALLLM_SERVICE_WEBUI, state, "Libre WebUI");
+    stopped |= stop_process_family(LOCALLLM_SERVICE_WEBUI, state, "Libre WebUI");
     if (!stopped)
         INFO("No Libre WebUI process is running.");
 }
 
-int service_run_control(const struct Config *cfg, const LocalAIState *state)
+int service_run_control(const struct Config *cfg, const LocalLLMState *state)
 {
-    puts("\nLocalAI service control\n");
+    puts("\nLocalLLM service control\n");
 
     if (cfg->stop_ollama)
         stop_ollama_service(state);
