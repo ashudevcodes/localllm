@@ -32,9 +32,8 @@ static const char *level_color(const char *level)
     return "\033[36m";
 }
 
-void log_msg(const char *level, const char *fmt, ...)
+void log_vmsg(const char *level, const char *fmt, va_list ap)
 {
-    va_list ap;
     bool color = stream_supports_color(stdout);
 
     if (color)
@@ -42,11 +41,18 @@ void log_msg(const char *level, const char *fmt, ...)
     else
         printf("[%s] ", level);
 
-    va_start(ap, fmt);
     vprintf(fmt, ap);
-    va_end(ap);
     putchar('\n');
     fflush(stdout);
+}
+
+void log_msg(const char *level, const char *fmt, ...)
+{
+    va_list ap;
+
+    va_start(ap, fmt);
+    log_vmsg(level, fmt, ap);
+    va_end(ap);
 }
 
 void log_run_prefix(void)

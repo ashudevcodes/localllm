@@ -46,6 +46,7 @@ struct Config
     int searxng_port;
     int stop_searxng;
     int ollama;
+    int doctor;
 };
 
 #endif

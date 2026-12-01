@@ -1,6 +1,9 @@
 #ifndef LOCALAI_LOG_H
 #define LOCALAI_LOG_H
 
+#include <stdarg.h>
+
+void log_vmsg(const char *level, const char *fmt, va_list ap);
 void log_msg(const char *level, const char *fmt, ...);
 void log_run_prefix(void);
 

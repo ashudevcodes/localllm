@@ -8,12 +8,12 @@
 #include <stdio.h>
 #include <unistd.h>
 
-static bool venv_is_usable(const char *python_path)
+bool python_venv_is_usable(const char *python_path)
 {
-    if (access(python_path, X_OK) != 0)
+    if (!python_path || access(python_path, X_OK) != 0)
         return false;
 
-    char *probe[] = {(char *)python_path, "-c",
+    char *probe[] = {(char *)python_path, "-B", "-c",
                      "import sys; raise SystemExit(0 if sys.prefix != "
                      "sys.base_prefix else 1)",
                      NULL};
@@ -24,7 +24,7 @@ void setup_python_venv(const char *state_dir, const char *venv_dir,
                        const char *python_path, const char *label,
                        bool system_site_packages, const char *get_pip_name)
 {
-    if (!venv_is_usable(python_path))
+    if (!python_venv_is_usable(python_path))
     {
         char *venv[10];
         size_t n = 0;
@@ -38,7 +38,8 @@ void setup_python_venv(const char *state_dir, const char *venv_dir,
         venv[n++] = (char *)venv_dir;
         venv[n] = NULL;
         INFO("Creating %s virtual environment without ensurepip.", label);
-        if (run_command("python3", venv) != 0 || !venv_is_usable(python_path))
+        if (run_command("python3", venv) != 0 ||
+            !python_venv_is_usable(python_path))
             fail("Could not create a usable %s Python environment.", label);
     }
 

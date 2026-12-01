@@ -56,6 +56,9 @@ void usage(const char *program)
             "SearXNG port (default: %d; requires --searxng)",
             DEFAULT_SEARXNG_PORT);
 
+    puts("\nDiagnostics:");
+    option("--doctor", "Check the environment without installing anything");
+
     puts("\nService control (no installs or updates):");
     option("--stop-ollama", "Stop the Ollama server");
     option("--stop-webui", "Stop Libre WebUI");
@@ -73,8 +76,11 @@ void usage(const char *program)
     printf("  %s --ollama --model qwen3.5:2b --context 8192\n", program);
     printf("  %s --comfyui\n", program);
     printf("  %s --opencode --rtk --humanizer\n", program);
+    printf("  %s --doctor\n", program);
+    printf("  %s --doctor --ollama\n", program);
     printf("  %s --stop-all\n", program);
 
-    puts("\nStop flags cannot be combined with setup flags.");
+    puts("\nDoctor accepts component flags to focus the report.");
+    puts("Stop flags cannot be combined with setup flags or --doctor.");
     puts("Set NO_COLOR=1 to disable colored log output.");
 }

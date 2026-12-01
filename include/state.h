@@ -40,6 +40,7 @@ enum LocalAIAsset
 };
 
 LocalAIState *state_create(void);
+LocalAIState *state_create_readonly(void);
 void state_destroy(LocalAIState *state);
 
 const char *state_dir(const LocalAIState *state);

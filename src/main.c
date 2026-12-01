@@ -4,6 +4,7 @@
 #include "comfyui.h"
 #include "config.h"
 #include "deps.h"
+#include "doctor.h"
 #include "gpu.h"
 #include "humanizer.h"
 #include "log.h"
@@ -69,6 +70,14 @@ int main(int argc, char **argv)
     LocalAIState *state;
 
     parse_args(argc, argv, &cfg);
+
+    if (cfg.doctor)
+    {
+        state = state_create_readonly();
+        int rc = doctor_run(&cfg, state);
+        state_destroy(state);
+        return rc;
+    }
 
     /* State paths are needed for setup and stop operations, not for help. */
     state = state_create();

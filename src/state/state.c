@@ -5,6 +5,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +27,7 @@ static void join_path(char *dst, size_t size, const char *base,
         fail("State path is too long.");
 }
 
-LocalAIState *state_create(void)
+static LocalAIState *state_build(bool create)
 {
     static const char *const log_names[LOCALAI_SERVICE_COUNT] = {
         [LOCALAI_SERVICE_OLLAMA] = "ollama.log",
@@ -69,7 +70,7 @@ LocalAIState *state_create(void)
         fail("Cannot allocate LocalAI state.");
 
     join_path(state->dir, sizeof(state->dir), home, ".localai");
-    if (mkdir(state->dir, 0700) != 0 && errno != EEXIST)
+    if (create && mkdir(state->dir, 0700) != 0 && errno != EEXIST)
         fail("Cannot create %s: %s", state->dir, strerror(errno));
 
     for (int i = 0; i < LOCALAI_SERVICE_COUNT; ++i)
@@ -86,9 +87,13 @@ LocalAIState *state_create(void)
         join_path(state->assets[i], sizeof(state->assets[i]), state->dir,
                   asset_names[i]);
 
-    (void)chmod(state->dir, 0700);
+    if (create)
+        (void)chmod(state->dir, 0700);
     return state;
 }
+
+LocalAIState *state_create(void) { return state_build(true); }
+LocalAIState *state_create_readonly(void) { return state_build(false); }
 
 void state_destroy(LocalAIState *state) { free(state); }
 

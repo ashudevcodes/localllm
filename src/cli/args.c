@@ -122,6 +122,10 @@ void parse_args(int argc, char **argv, struct Config *cfg)
             cfg->stop_comfyui = 1;
             cfg->stop_searxng = 1;
         }
+        else if (strcmp(argv[i], "--doctor") == 0)
+        {
+            cfg->doctor = 1;
+        }
         else if (strcmp(argv[i], "--model") == 0)
         {
             if (i + 1 >= argc)
@@ -184,6 +188,13 @@ void parse_args(int argc, char **argv, struct Config *cfg)
     bool has_setup = cfg->ollama || cfg->webui || cfg->comfyui ||
                      cfg->searxng || cfg->opencode || cfg->humanizer ||
                      cfg->rtk;
+
+    if (cfg->doctor)
+    {
+        if (has_stop)
+            fail("--doctor cannot be combined with stop flags.");
+        return;
+    }
 
     if (has_stop && has_setup)
         fail("Stop flags cannot be combined with setup flags.");

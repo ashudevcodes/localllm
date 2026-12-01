@@ -7,6 +7,16 @@ Target: [Ubuntu](https://releases.ubuntu.com/24.04/) 24.04
 
 Nothing is installed unless you select a component. Running `./localai` with no options prints help.
 
+## Diagnose without installing
+
+`./localai --doctor` checks the OS, privileges, network, tools, GPU/driver, ports, state files, and installed components. It does not install, start, or stop anything.
+
+```bash
+./localai --doctor
+./localai --doctor --ollama
+./localai --doctor --webui --webui-port 8080
+```
+
 ## Quick start
 
 ```bash
@@ -25,6 +35,8 @@ Nothing is installed unless you select a component. Running `./localai` with no 
 --opencode           Install OpenCode and print a pairing link
 --humanizer          Install the humanizer skill
 --rtk                Install RTK and register its agent hooks
+
+--doctor             Diagnose the environment without installing anything
 
 --model NAME         Ollama model (default: qwen3.5:2b on CPU, GPU model otherwise)
 --context TOKENS     Context length (default: 4096)
