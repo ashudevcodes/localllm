@@ -332,7 +332,8 @@ static void stop_webui_service(const LocalLLMState *state)
                                      "Libre WebUI");
     stopped |= stop_from_pidfile(state_pid_path(state, LOCALLLM_SERVICE_WEBUI),
                                  LOCALLLM_SERVICE_WEBUI, state, "Libre WebUI");
-    stopped |= stop_process_family(LOCALLLM_SERVICE_WEBUI, state, "Libre WebUI");
+    stopped |=
+        stop_process_family(LOCALLLM_SERVICE_WEBUI, state, "Libre WebUI");
     if (!stopped)
         INFO("No Libre WebUI process is running.");
 }

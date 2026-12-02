@@ -34,6 +34,7 @@ Nothing is installed unless you select a component. Running `./localllm` with no
 --searxng            Install and start SearXNG
 --opencode           Install OpenCode and print a pairing link
 --humanizer          Install the humanizer skill
+--superpowers        Install the Superpowers plugin + brainstorming skill via Bun
 --rtk                Install RTK and register its agent hooks
 
 --doctor             Diagnose the environment without installing anything

@@ -91,6 +91,10 @@ void parse_args(int argc, char **argv, struct Config *cfg)
         {
             cfg->humanizer = 1;
         }
+        else if (strcmp(argv[i], "--superpowers") == 0)
+        {
+            cfg->superpowers = 1;
+        }
         else if (strcmp(argv[i], "--rtk") == 0)
         {
             cfg->rtk = 1;
@@ -188,7 +192,7 @@ void parse_args(int argc, char **argv, struct Config *cfg)
                     cfg->stop_searxng;
     bool has_setup = cfg->ollama || cfg->webui || cfg->comfyui ||
                      cfg->searxng || cfg->opencode || cfg->humanizer ||
-                     cfg->rtk;
+                     cfg->superpowers || cfg->rtk;
 
     if (cfg->doctor)
     {

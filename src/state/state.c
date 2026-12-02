@@ -37,6 +37,7 @@ static LocalLLMState *state_build(bool create)
         [LOCALLLM_SERVICE_OPENCODE] = "opencode.log",
         [LOCALLLM_SERVICE_RTK] = "rtk.log",
         [LOCALLLM_SERVICE_HUMANIZER] = "humanizer.log",
+        [LOCALLLM_SERVICE_SUPERPOWERS] = "superpowers.log",
     };
     static const char *const pid_names[LOCALLLM_SERVICE_COUNT] = {
         [LOCALLLM_SERVICE_OLLAMA] = "ollama.pid",

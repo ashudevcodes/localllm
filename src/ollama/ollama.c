@@ -364,13 +364,13 @@ static void write_inference_request(const LocalLLMState *state,
     FILE *fp = fopen(request_path, "w");
     if (!fp)
         fail("Cannot write inference request: %s", strerror(errno));
-    fprintf(
-        fp,
-        "{\"model\":\"%s\",\"messages\":[{\"role\":\"user\","
-        "\"content\":\"Reply exactly with this token: LOCALLLM_INFERENCE_OK\"}],"
-        "\"think\":false,\"stream\":false,"
-        "\"options\":{\"num_predict\":64}}\n",
-        model);
+    fprintf(fp,
+            "{\"model\":\"%s\",\"messages\":[{\"role\":\"user\","
+            "\"content\":\"Reply exactly with this token: "
+            "LOCALLLM_INFERENCE_OK\"}],"
+            "\"think\":false,\"stream\":false,"
+            "\"options\":{\"num_predict\":64}}\n",
+            model);
     fclose(fp);
 }
 

@@ -16,6 +16,7 @@
 #include "searxng.h"
 #include "service.h"
 #include "state.h"
+#include "superpowers.h"
 #include "system.h"
 #include "webui.h"
 
@@ -25,7 +26,7 @@
 static bool setup_requested(const struct Config *cfg)
 {
     return cfg->ollama || cfg->webui || cfg->comfyui || cfg->searxng ||
-           cfg->opencode || cfg->humanizer || cfg->rtk;
+           cfg->opencode || cfg->humanizer || cfg->superpowers || cfg->rtk;
 }
 
 static bool stop_requested(const struct Config *cfg)
@@ -41,10 +42,10 @@ static void print_components(const struct Config *cfg)
         bool enabled;
         const char *name;
     } items[] = {
-        {cfg->ollama, "ollama"},     {cfg->webui, "webui"},
-        {cfg->comfyui, "comfyui"},   {cfg->searxng, "searxng"},
-        {cfg->opencode, "opencode"}, {cfg->humanizer, "humanizer"},
-        {cfg->rtk, "rtk"},
+        {cfg->ollama, "ollama"},           {cfg->webui, "webui"},
+        {cfg->comfyui, "comfyui"},         {cfg->searxng, "searxng"},
+        {cfg->opencode, "opencode"},       {cfg->humanizer, "humanizer"},
+        {cfg->superpowers, "superpowers"}, {cfg->rtk, "rtk"},
     };
     bool first = true;
 
@@ -153,6 +154,8 @@ int main(int argc, char **argv)
         opencode_url = opencode_setup(&cfg, state);
     if (cfg.humanizer)
         humanizer_version = humanizer_setup(&cfg, state);
+    if (cfg.superpowers)
+        superpowers_setup(&cfg, state);
     if (cfg.rtk)
         rtk_version = rtk_setup(&cfg, state);
 

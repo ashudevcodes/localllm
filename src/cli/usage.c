@@ -35,6 +35,8 @@ void usage(const char *program)
     option("--searxng", "Install and start SearXNG");
     option("--opencode", "Install OpenCode and print a pairing link");
     option("--humanizer", "Install the humanizer skill");
+    option("--superpowers",
+           "Install Superpowers + brainstorming via opencode + Bun");
     option("--rtk", "Install RTK and register its agent hooks");
 
     puts("\nOllama options (require --ollama):");

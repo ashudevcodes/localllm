@@ -16,7 +16,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static char *resolve_opencode(void)
+char *opencode_resolve(void)
 {
     char resolved[PATH_MAX] = {0};
     char *which[] = {"sh", "-c", "command -v opencode", NULL};
@@ -124,11 +124,11 @@ char *opencode_setup(const struct Config *cfg, const LocalLLMState *state)
 
     (void)cfg;
 
-    opencode_path = resolve_opencode();
+    opencode_path = opencode_resolve();
     if (!opencode_path)
     {
         install_opencode(state, installer_path, sizeof(installer_path));
-        opencode_path = resolve_opencode();
+        opencode_path = opencode_resolve();
         if (!opencode_path)
             fail("Installer finished but the opencode executable was not "
                  "found.");

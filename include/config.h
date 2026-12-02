@@ -43,6 +43,7 @@ struct Config
     int opencode;
     int rtk;
     int humanizer;
+    int superpowers;
     int comfyui_port;
     int stop_comfyui;
     int searxng;

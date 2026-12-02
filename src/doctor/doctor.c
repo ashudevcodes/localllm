@@ -302,7 +302,8 @@ static void check_ram(struct DoctorReport *report)
         doctor_report(report, DOCTOR_OK, "Available RAM: %.1f GiB.", gib);
 }
 
-static void check_system(struct DoctorReport *report, const LocalLLMState *state)
+static void check_system(struct DoctorReport *report,
+                         const LocalLLMState *state)
 {
     doctor_section("System");
     check_os(report);

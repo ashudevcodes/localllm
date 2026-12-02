@@ -83,6 +83,12 @@ void print_summary(const struct Config *cfg, const LocalLLMState *state,
         print_log(state, LOCALLLM_SERVICE_HUMANIZER, "Humanizer log");
     }
 
+    if (cfg->superpowers)
+    {
+        puts("Superpowers : installed");
+        print_log(state, LOCALLLM_SERVICE_SUPERPOWERS, "Superpowers log");
+    }
+
     if (cfg->rtk)
     {
         if (results->rtk_version && results->rtk_version[0])
