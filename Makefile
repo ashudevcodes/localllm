@@ -34,6 +34,9 @@ fmt:
 zip:
 	@rm -f "localllm.zip"
 	@zip -r "localllm.zip" ../localllm
+	@printf '%s\n' \
+		'This zip is only for my local setup usecase. Not for public use' \
+		'DO NOT SHARE THIS ZIP FILE IT CONTAIN ALL FILE FROM THIS DIRECTORY'
 
 install: $(TARGET)
 	cp localllm ~/.local/bin/
