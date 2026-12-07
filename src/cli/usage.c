@@ -79,7 +79,7 @@ void usage(const char *program)
     printf("  %s --ollama --cpu-only\n", program);
     printf("  %s --ollama --model qwen3:8b --context 8192\n", program);
     printf("  %s --comfyui\n", program);
-    printf("  %s --opencode --rtk --humanizer\n", program);
+    printf("  %s --opencode --rtk --humanizer --superpowers\n", program);
     printf("  %s --doctor\n", program);
     printf("  %s --doctor --ollama\n", program);
     printf("  %s --stop-all\n", program);
